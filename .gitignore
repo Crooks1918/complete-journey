@@ -1,0 +1,5 @@
+data/
+*.duckdb
+*.wal
+.DS_Store
+Documents
