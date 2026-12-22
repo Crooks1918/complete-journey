@@ -13,18 +13,18 @@ GROUP BY DESCRIPTION;
 
 -- How many days/weeks did campaigns run for?
 SELECT CAMPAIGN, 
-(END_DAY - START_DAY) AS campaign_length_days, 
-ROUND((END_DAY - START_DAY)/7, 1) AS campaign_length_weeks
+(END_DAY - START_DAY + 1) AS campaign_length_days, 
+ROUND((END_DAY - START_DAY + 1)/7, 1) AS campaign_length_weeks
 FROM campaign_desc
 ORDER BY CAMPAIGN ASC; 
--- Most campigns last around 4.6 weeks with outliers running for 23, 10 and 9 weeks. 
+-- 14 of the 30 campaigns last 5 weeks or less. The longest run for 23 weeks (campaign 15) and 10 weeks (campaign 20).
 
 -- How many households did each campaign target?
 SELECT CAMPAIGN, COUNT(household_key) AS num_houses 
 FROM campaigns 
 GROUP BY CAMPAIGN
 ORDER BY CAMPAIGN ASC; 
--- Campigns 8 13 18 targeted the most households (over a 1000) witht he majority targeting between 150 to 400 households.
+-- Campaigns 8, 13 and 18 each targeted over 1,000 households. 14 of the 30 targeted between 150 and 400, and 5 targeted fewer than 20.
 
 -- 2. How long is the pre-period for each campaign? 
 
@@ -34,7 +34,7 @@ ROUND((START_DAY - 1) /7, 1) AS weeks_before_campaign
 FROM campaign_desc 
 GROUP BY CAMPAIGN, START_DAY
 ORDER BY weeks_before_campaign ASC; 
--- 31 weeks before any campaign started, there were no transactions. 
+-- The first campaign started on day 224, so there are almost 32 weeks of transactions before any campaign.
 
 
 -- 3.How many households received more than one campaign at the same time?
@@ -118,7 +118,7 @@ WHERE NOT EXISTS (
 )
 GROUP BY d.household_key
 ORDER BY first_day;
--- 4 households made purchases after the first campaign started, and 2 of them were targeted by campaigns.
+-- 4 households made their first purchase after the first campaign started. Only 1 of them (1581) was targeted by a campaign.
 
 -- 5. Do all redemptions in `coupon_redempt` have a matching row in `campaign_table`? Can each one be matched to a transaction line?
 
@@ -138,7 +138,7 @@ FROM COUPONS;
 -- are coupons unique to a campaign
 SELECT COUNT(DISTINCT(COUPON_UPC, CAMPAIGN)) AS unique_coupons 
 FROM COUPONS; 
--- 1135 unique coupon/campaign pairs, so coupons are not-unique to a campaign and can be used across multiple campaigns.
+-- 1,397 unique coupon/campaign pairs from 1,135 coupons, so some coupons are used in more than one campaign.
 
 -- Are all coupons redeemed 
 SELECT COUNT(*) AS total_pairs,
@@ -237,7 +237,8 @@ GROUP BY outcome, bought_eligible, any_match_disc
 ORDER BY outcome, bought_eligible DESC, any_match_disc DESC;
 -- bought_eligible: they bought, on the redemption day, a product covered by the specific coupon redeemed in that row (that code and that campaign, according to the coupons table). 
 -- any_match_disc: The store contributed to the coupon offer (for a £1 coupon manufacturer may pay 75p and the store 25p) 
--- 2318 redemptions match a transaction that was discounted, there were no transactions off by a day and each redemption has a transaction on that day  
+-- 1,277 of 2,318 redemptions (55%) match a discounted purchase of an eligible product. 
+-- None were off by a day, and every redemption has a transaction on that day.
 
 -- group summary 
 SELECT CASE
@@ -267,7 +268,7 @@ SELECT EXISTS (SELECT 1 FROM coupons c JOIN transactions t USING (PRODUCT_ID)
 FROM redemption_checks rc
 WHERE NOT bought_eligible
 GROUP BY ALL;
--- 207 people bought an elgible product on another day, 101 never bought an eligible product at all.
+-- For 207 redemptions the household bought an eligible product on another day. For 108 it never bought one.e
 
 -- for the 207, how far was the nearest eligible purchase from the redemption day? 
 WITH gaps AS (

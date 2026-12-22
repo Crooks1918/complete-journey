@@ -2,4 +2,4 @@ data/
 *.duckdb
 *.wal
 .DS_Store
-Documents
+Documents/*.pdf
