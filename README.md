@@ -3,7 +3,9 @@
 ## Stakeholder brief
 
 **From:** Head of CRM & Loyalty
+
 **To:** Data Analyst, Customer Insight team
+
 **Subject:** Which of our coupon campaigns actually worked?
 
 ### Background
